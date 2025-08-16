@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood Donor Network</title>
+  <style>
+    /* ===== GENERAL STYLES ===== */
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff5f5;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    h1, h2, h3 {
+      color: #e63946;
+    }
+    p { line-height: 1.6; }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      background: #e63946;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav h1 { margin: 0; }
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+    }
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav ul li a:hover { text-decoration: underline; }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      background: url('https://www.transparenttextures.com/patterns/diagonal-stripes.png'), linear-gradient(to right, #e63946, #ff6b6b);
+      color: white;
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .hero h1 { font-size: 40px; }
+    .hero p { font-size: 20px; }
+    .hero button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      background: white;
+      color: #e63946;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* ===== SECTION GENERAL ===== */
+    section { padding: 50px 20px; max-width: 1100px; margin: auto; }
+
+    /* ===== SEARCH DONOR ===== */
+    .search-box {
+      max-width: 600px;
+      margin: auto;
+      display: flex;
+      gap: 10px;
+    }
+    input, select, textarea {
+      padding: 10px;
+      font-size: 16px;
+      border: 2px solid #e63946;
+      border-radius: 6px;
+    }
+    button {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #c72c3a; }
+
+    .donors { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .card h3 { margin-top: 0; }
+
+    /* ===== REGISTRATION FORM ===== */
+    form { display: grid; gap: 15px; max-width: 500px; margin: auto; }
+
+    /* ===== DONOR DIRECTORY TABLE ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th { background: #e63946; color: white; }
+
+    /* ===== ABOUT ===== */
+    .about { background: #ffe5e5; padding: 20px; border-radius: 8px; }
+
+    /* ===== FAQ ===== */
+    .faq { margin-top: 20px; }
+    .faq-item {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .faq-item h4 { margin: 0; color: #e63946; }
+    .faq-item p { display: none; margin-top: 5px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #e63946;
+      color: white;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <h1>🩸 Blood Donor Network</h1>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#find">Find Donor</a></li>
+      <li><a href="#register">Register</a></li>
+      <li><a href="#directory">Donor List</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <h1>Welcome to Blood Donor Network</h1>
+    <p>Connecting blood donors with patients in need — Saving lives, one drop at a time.</p>
+    <button onclick="document.getElementById('register').scrollIntoView()">Become a Donor</button>
+  </section>
+
+  <!-- FIND DONOR -->
+  <section id="find">
+    <h2>🔍 Find a Donor</h2>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Enter blood group or location...">
+      <button onclick="searchDonors()">Search</button>
+    </div>
+    <div class="donors" id="donorList"></div>
+  </section>
+
+  <!-- REGISTER DONOR -->
+  <section id="register">
+    <h2>📝 Register as a Donor</h2>
+    <form onsubmit="addDonor(event)">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <select id="bloodGroup" required>
+        <option value="">Select Blood Group</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+      </select>
+      <input type="text" id="location" placeholder="City / Location" required>
+      <input type="text" id="contact" placeholder="Contact Number" required>
+      <button type="submit">Register Donor</button>
+    </form>
+  </section>
+
+  <!-- DONOR DIRECTORY -->
+  <section id="directory">
+    <h2>📋 Donor Directory</h2>
+    <table id="donorTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Blood Group</th>
+          <th>Location</th>
+          <th>Contact</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <h2>ℹ️ About Us</h2>
+    <div class="about">
+      <p>We are a student-led initiative developed as a <b>BCA Final Year Project</b>. Our mission is to create an accessible network for blood donation.  
+      <br><br>
+      <b>Vision:</b> No one should lose their life due to lack of timely blood.  
+      <br>
+      <b>Mission:</b> Build a digital bridge between donors and patients.  
+      <br><br>
+      <b>Our Team:</b> A group of BCA students passionate about technology and social impact.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2>❓ Frequently Asked Questions</h2>
+    <div class="faq">
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <h4>Who can donate blood?</h4>
+        <p>Anyone healthy between 18-65 years, weighing at least 50kg, can donate blood.</p>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <h4>How often can I donate blood?</h4>
+        <p>Every 3 months for men and every 4 months for women.</p>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <h4>Is it safe to donate blood?</h4>
+        <p>Yes! The process is safe, hygienic, and done with sterile equipment.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <h2>📞 Contact Us</h2>
+    <form>
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Your Email" required>
+      <textarea rows="4" placeholder="Your Message" required></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 Blood Donor Network | Developed for BCA Final Year Project</p>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    // Donor Data
+    let donors = [
+      { name: "Amit Sharma", bloodGroup: "A+", location: "Delhi", contact: "9876543210" },
+      { name: "Priya Verma", bloodGroup: "B+", location: "Mumbai", contact: "9876501234" },
+      { name: "Rohit Singh", bloodGroup: "O-", location: "Lucknow", contact: "9765432109" },
+      { name: "Neha Gupta", bloodGroup: "AB+", location: "Bangalore", contact: "9123456780" }
+    ];
+
+    // Display Donors (Cards + Table)
+    function displayDonors(list) {
+      const donorList = document.getElementById("donorList");
+      const donorTable = document.querySelector("#donorTable tbody");
+      donorList.innerHTML = "";
+      donorTable.innerHTML = "";
+
+      if (list.length === 0) {
+        donorList.innerHTML = "<p>No donors found.</p>";
+        return;
+      }
+
+      list.forEach(donor => {
+        donorList.innerHTML += `
+          <div class="card">
+            <h3>${donor.name}</h3>
+            <p><b>Blood Group:</b> ${donor.bloodGroup}</p>
+            <p><b>Location:</b> ${donor.location}</p>
+            <p><b>Contact:</b> ${donor.contact}</p>
+          </div>
+        `;
+
+        donorTable.innerHTML += `
+          <tr>
+            <td>${donor.name}</td>
+            <td>${donor.bloodGroup}</td>
+            <td>${donor.location}</td>
+            <td>${donor.contact}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // Search Donors
+    function searchDonors() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = donors.filter(d =>
+        d.bloodGroup.toLowerCase().includes(query) ||
+        d.location.toLowerCase().includes(query)
+      );
+      displayDonors(filtered);
+    }
+
+    // Add Donor
+    function addDonor(event) {
+      event.preventDefault();
+      const name = document.getElementById("name").value;
+      const bloodGroup = document.getElementById("bloodGroup").value;
+      const location = document.getElementById("location").value;
+      const contact = document.getElementById("contact").value;
+
+      donors.push({ name, bloodGroup, location, contact });
+      alert("✅ Donor Registered Successfully!");
+      displayDonors(donors);
+      event.target.reset();
+    }
+
+    // FAQ Toggle
+    function toggleFAQ(item) {
+      const p = item.querySelector("p");
+      p.style.display = (p.style.display === "block") ? "none" : "block";
+    }
+
+    // Show all donors on load
+    window.onload = () => displayDonors(donors);
+  </script>
+</body>
+</html>
